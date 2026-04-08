@@ -89,10 +89,67 @@ void addContact(std::vector<Contact>& contacts) {
   std::cout << "Contact added.\n";
 }
 
+bool editContact(std::vector<Contact>& contacts) {
+  if (contacts.empty()) {
+    std::cout << "No contacts to edit.\n";
+    return false;
+  }
+
+  listContacts(contacts);
+
+  int choice = 0;
+  std::cout << "Enter the contact number to edit: ";
+  std::cin >> choice;
+
+  if (std::cin.fail()) {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cout << "Invalid input.\n";
+    return false;
+  }
+
+  std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+  if (choice < 1 || choice > static_cast<int>(contacts.size())) {
+    std::cout << "That contact number does not exist.\n";
+    return false;
+  }
+
+  Contact& current = contacts[choice - 1];
+
+  std::string first;
+  std::string last;
+  std::string phone;
+  std::string email;
+
+  std::cout << "Press enter to keep the current value.\n";
+
+  std::cout << "First name [" << current.getFirstName() << "]: ";
+  std::getline(std::cin, first);
+  if (first.empty()) first = current.getFirstName();
+
+  std::cout << "Last name [" << current.getLastName() << "]: ";
+  std::getline(std::cin, last);
+  if (last.empty()) last = current.getLastName();
+
+  std::cout << "Phone [" << current.getPhone() << "]: ";
+  std::getline(std::cin, phone);
+  if (phone.empty()) phone = current.getPhone();
+
+  std::cout << "Email [" << current.getEmail() << "]: ";
+  std::getline(std::cin, email);
+  if (email.empty()) email = current.getEmail();
+
+  contacts[choice - 1] = Contact(first, last, phone, email);
+
+  std::cout << "Contact updated.\n";
+  return true;
+}
+
 bool deleteContact(std::vector<Contact>& contacts) {
   if (contacts.empty()) {
     std::cout << "No contacts to delete.\n";
-    return;
+    return false;
   }
 
   listContacts(contacts);
@@ -105,14 +162,14 @@ bool deleteContact(std::vector<Contact>& contacts) {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cout << "Invalid input.\n";
-    return;
+    return false;
   }
 
   std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
   if (choice < 1 || choice > static_cast<int>(contacts.size())) {
     std::cout << "That contact number does not exist.\n";
-    return;
+    return false;
   }
 
   const Contact& c = contacts[choice - 1];
@@ -129,9 +186,10 @@ void printMainMenu(const std::string& currentFile, bool dirty) {
   std::cout << "Unsaved changes: " << (dirty ? "yes" : "no") << "\n";
   std::cout << "1. List contacts\n";
   std::cout << "2. Add contact\n";
-  std::cout << "3. Delete contact\n";
-  std::cout << "4. Save\n";
-  std::cout << "5. Quit\n";
+  std::cout << "3. Edit contact\n";
+  std::cout << "4. Delete contact\n";
+  std::cout << "5. Save\n";
+  std::cout << "6. Quit\n";
   std::cout << "Choose an option: ";
 }
 
@@ -190,12 +248,18 @@ int main() {
         break;
 
       case 3:
+        if (editContact(contacts)) {
+          dirty = true;
+        }
+        break;
+
+      case 4:
         if (deleteContact(contacts)) {
           dirty = true;
         }
         break;
 
-      case 4: {
+      case 5: {
         XmlManager storage(currentFile);
         storage.save(contacts);
         dirty = false;
@@ -203,7 +267,7 @@ int main() {
         break;
       }
 
-      case 5:
+      case 6:
         if (dirty) {
           char answer;
 
@@ -222,7 +286,7 @@ int main() {
         break;
 
       default:
-        std::cout << "Please choose 1, 2, 3, 4, or 5.\n";
+        std::cout << "Please choose 1, 2, 3, 4, 5, or 6.\n";
         break;
     }
   }
