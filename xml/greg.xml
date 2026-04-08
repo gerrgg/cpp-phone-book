@@ -1,0 +1,14 @@
+<Phonebook>
+    <contact>
+        <first>Barry</first>
+        <last>Bearstein</last>
+        <phone>2315551234</phone>
+        <email>barry@scary.com</email>
+    </contact>
+    <contact>
+        <first>Sarah</first>
+        <last>Law</last>
+        <phone>123451234</phone>
+        <email>greg@sarh.com</email>
+    </contact>
+</Phonebook>
